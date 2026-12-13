@@ -4,6 +4,7 @@ A research synthesis and the work list built from it, for [GAMR](https://www.gam
 
 | Read | What it is |
 |---|---|
+| [The visual summary](https://castershell.github.io/gamr-indexation-handoff/) | **The two-minute version.** The findings, how a task works, the 13 tasks by wave, and the five days of pull requests, on one page. |
 | [docs/indexation-tasks.md](docs/indexation-tasks.md) | **The handoff.** 13 fix tasks plus one export task for the owner. Start here. |
 | [docs/indexation-audit-2026-11-05.md](docs/indexation-audit-2026-11-05.md) | **The research.** The audit the tasks cite: verdict, evidence per page template, ranked plan, and what could not be checked. |
 

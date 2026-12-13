@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMR indexation audit and engineering handoff</title>
+<meta name="description" content="How an audit of why Google stopped indexing a game discovery site became 13 verifiable tasks and 11 pull requests in five days.">
+<link rel="canonical" href="https://castershell.github.io/gamr-indexation-handoff/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GAMR indexation audit and engineering handoff">
+<meta property="og:description" content="17,562 game pages asked Google for a place in the index. 26 had enough that only GAMR could say. The audit, and the 13-task handoff built from it.">
+<meta property="og:url" content="https://castershell.github.io/gamr-indexation-handoff/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mist: #EDF0F6;      /* page */
+  --sheet: #FFFFFF;     /* raised surfaces */
+  --ink: #131A2E;       /* text */
+  --slate: #5B6479;     /* secondary text */
+  --line: #CCD2DF;      /* rules, idle dots */
+  --ultra: #2443F0;     /* GAMR's own data, "holds" */
+  --amber: #B86E00;     /* "partly holds" */
+  --amber-bg: #FFF1D6;
+  --ultra-bg: #E3E8FF;
+  --idle-bg: #E4E7EE;
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 17px/1.55 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(2.1rem, 5.4vw, 4.2rem); line-height: 1.02; font-weight: 700; max-width: 17ch; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.1; font-weight: 650; max-width: 24ch; }
+h3 { font-size: 1.15rem; line-height: 1.25; font-weight: 650; letter-spacing: 0; }
+p { margin: 0; max-width: 62ch; }
+a { color: var(--ultra); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ultra); outline-offset: 3px; border-radius: 4px; }
+.lede { font-size: 1.15rem; color: var(--slate); margin-top: 20px; }
+.band { padding: 88px 0 0; }
+.band > .wrap > h2 + p { margin-top: 14px; color: var(--slate); }
+
+/* hero */
+.hero { padding: 72px 0 0; }
+.field { margin-top: 44px; }
+canvas { display: block; width: 100%; }
+.funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 18px; border-top: 2px solid var(--ink); }
+.funnel button {
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer;
+  padding: 14px 16px 16px 0; border-top: 4px solid transparent; margin-top: -3px;
+}
+.funnel button b { display: block; font: 700 clamp(1.5rem, 3.4vw, 2.5rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.funnel button span { display: block; margin-top: 6px; font-size: .92rem; color: var(--slate); max-width: 22ch; }
+.funnel button[aria-pressed="true"] { border-top-color: var(--ultra); }
+.funnel button[aria-pressed="true"] b { color: var(--ultra); }
+.key { margin-top: 10px; font-size: .85rem; color: var(--slate); }
+
+/* findings */
+.findings { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; margin-top: 40px; align-items: start; }
+.share { display: flex; height: 54px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.share i { display: block; background: var(--ink); }
+.share i + i { background: var(--ultra); }
+.share i + i + i { background: var(--amber); }
+.legend { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: .95rem; }
+.legend li { display: flex; gap: 10px; align-items: baseline; }
+.legend em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4.2ch; }
+.sw { width: 11px; height: 11px; border-radius: 2px; flex: none; transform: translateY(1px); }
+.steps-chart { display: flex; align-items: flex-end; gap: 14px; height: 170px; border-bottom: 2px solid var(--ink); }
+.steps-chart div { flex: 1; background: var(--ink); border-radius: 4px 4px 0 0; position: relative; }
+.steps-chart div.cut { background: var(--ultra); }
+.steps-chart b { position: absolute; top: -26px; left: 0; font: 650 .95rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.axis { display: flex; gap: 14px; font-size: .85rem; color: var(--slate); margin-top: 6px; }
+.axis span { flex: 1; }
+.note { margin-top: 14px; font-size: .95rem; color: var(--slate); }
+.tag { display: inline-block; font-size: .78rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--idle-bg); color: var(--ink); vertical-align: 2px; white-space: nowrap; }
+
+/* task anatomy */
+.anatomy { list-style: none; counter-reset: s; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.anatomy li { counter-increment: s; padding: 18px 22px 4px 0; border-top: 2px solid var(--ink); position: relative; }
+.anatomy li::before { content: counter(s); font: 700 2.6rem/1 var(--display); color: var(--line); display: block; margin-bottom: 10px; }
+.anatomy p { font-size: .96rem; color: var(--slate); margin-top: 6px; }
+.verdicts { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.v { font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+.v.holds { background: var(--ultra-bg); color: #1730B8; }
+.v.partly { background: var(--amber-bg); color: #7A4A00; }
+.v.wait { background: var(--idle-bg); color: var(--slate); }
+.exit { margin-top: 28px; padding: 16px 20px; background: var(--sheet); border-radius: 8px; border-left: 4px solid var(--ink); max-width: 70ch; }
+
+/* board */
+.board { display: grid; grid-template-columns: 5fr 1fr 3fr 4fr 1fr; gap: 10px; margin-top: 40px; }
+.wave { background: var(--sheet); border-radius: 10px; padding: 14px 12px 12px; min-width: 0; }
+.wave h3 { font-size: .92rem; font-family: var(--body); font-weight: 600; color: var(--slate); min-height: 2.6em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip {
+  font: 700 1rem var(--display); cursor: pointer; border: 2px solid transparent; border-radius: 8px;
+  padding: 8px 0; width: 54px; text-align: center; color: var(--ink);
+}
+.chip.holds { background: var(--ultra-bg); color: #1730B8; }
+.chip.partly { background: var(--amber-bg); color: #7A4A00; }
+.chip.wait { background: var(--idle-bg); color: var(--slate); }
+.chip[aria-pressed="true"] { border-color: var(--ink); }
+.detail { margin-top: 10px; background: var(--ink); color: #fff; border-radius: 10px; padding: 28px 30px 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 48px; }
+.detail header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.detail h3 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); color: #fff; max-width: 34ch; }
+.detail dt { font-size: .85rem; color: #A9B2C9; margin-bottom: 4px; }
+.detail dd { margin: 0; max-width: 52ch; }
+.detail dl { margin: 0; }
+.boardkey { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: .9rem; color: var(--slate); }
+.boardkey span { display: inline-flex; gap: 7px; align-items: center; }
+
+/* days */
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 40px; border-top: 2px solid var(--ink); }
+.day { padding: 14px 16px 0 0; }
+.day h3 { font-size: 1.05rem; }
+.day ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.day li { font-size: .92rem; line-height: 1.35; padding-left: 12px; border-left: 3px solid var(--ultra); }
+.day li.doc { border-left-color: var(--line); }
+.day li b { font-weight: 600; display: block; font-size: .8rem; color: var(--slate); }
+.day .none { font-size: .92rem; color: var(--slate); margin-top: 12px; }
+
+footer { margin-top: 96px; padding: 40px 0 56px; background: var(--ink); color: #D6DBE8; }
+footer a { color: #fff; }
+footer .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+footer h2 { color: #fff; font-size: 1.5rem; }
+footer ul { padding: 0; margin: 14px 0 0; list-style: none; display: grid; gap: 8px; }
+footer p { color: #A9B2C9; font-size: .95rem; margin-top: 14px; }
+
+@media (max-width: 860px) {
+  .band { padding-top: 64px; }
+  .hero { padding-top: 44px; }
+  .funnel { grid-template-columns: 1fr 1fr; }
+  .findings { grid-template-columns: 1fr; gap: 56px; }
+  .anatomy { grid-template-columns: 1fr 1fr; }
+  .board { grid-template-columns: 1fr 1fr; }
+  .wave h3 { min-height: 0; }
+  .detail { grid-template-columns: 1fr; padding: 22px; }
+  .days { grid-template-columns: 1fr; border-top: 0; }
+  .day { border-top: 2px solid var(--ink); padding-bottom: 18px; }
+  footer .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .anatomy { grid-template-columns: 1fr; }
+  .board { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>17,562 game pages asked Google for a place in the index. 26 had enough that only GAMR could say.</h1>
+    <p class="lede">Google had stopped indexing most of gamrapp.com. This is the audit that found out why, and the work list that turned it into 11 pull requests in five days.</p>
+
+    <div class="field">
+      <canvas id="dots" role="img" aria-label="A field of dots, one for every five game pages. Almost all are grey. A handful are blue: the pages with GAMR's own data."></canvas>
+      <div class="funnel" role="group" aria-label="Which pages to light up">
+        <button type="button" data-stage="0" aria-pressed="false"><b>17,562</b><span>game pages submitted to Google</span></button>
+        <button type="button" data-stage="1" aria-pressed="false"><b>1,363</b><span>had any data from GAMR's own players</span></button>
+        <button type="button" data-stage="2" aria-pressed="false"><b>272</b><span>showed something a reader would notice</span></button>
+        <button type="button" data-stage="3" aria-pressed="true"><b>26</b><span>had enough of it to be the main content</span></button>
+      </div>
+      <p class="key">One dot is five pages. Counts are from task T10, measured read-only on 2026-11-05.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What the audit found</h2>
+    <p>No technical blocker. Google was scoring the whole site by one page type built from text any competitor could get.</p>
+
+    <div class="findings">
+      <div>
+        <h3>One template was 95% of everything submitted</h3>
+        <div class="share" style="margin-top:16px" role="img" aria-label="Game pages are 95.4 percent of submitted URLs">
+          <i style="width:95.4%"></i><i style="width:3.4%"></i><i style="width:1.2%"></i>
+        </div>
+        <ul class="legend">
+          <li><span class="sw" style="background:var(--ink)"></span><em>95.4%</em> game pages, 17,599 URLs, built from Steam text, a rewrite of that text, and public player counts</li>
+          <li><span class="sw" style="background:var(--ultra)"></span><em>3.4%</em> "games like" pages, 622 URLs, all launched on one day</li>
+          <li><span class="sw" style="background:var(--amber)"></span><em>1.2%</em> everything else: reviews, hubs, lists and static pages</li>
+        </ul>
+        <p class="note">Replication cost of a game page: minutes. <span class="tag">Measured</span></p>
+      </div>
+      <div>
+        <h3>The sitemap changed size four times in five months</h3>
+        <div class="steps-chart" style="margin-top:44px" role="img" aria-label="Sitemap sizes: 24,490, then 25,553, then 14,797, then 17,562 on November 5">
+          <div style="height:95.8%"><b>24,490</b></div>
+          <div style="height:100%"><b>25,553</b></div>
+          <div style="height:57.9%" class="cut"><b>14,797</b></div>
+          <div style="height:68.7%" class="cut"><b>17,562</b></div>
+        </div>
+        <div class="axis"><span>Sep 25</span><span></span><span></span><span>Nov 5</span></div>
+        <p class="note">Until mid-September, 64,043 pages with only a short summary were open to indexing. Google had months of record of a large thin site, and hours to see the cut. <span class="tag">Inference</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Every task starts by doubting its own claim</h2>
+    <p>The audit was provisional, so no task was allowed to trust it. Each one follows the same four steps.</p>
+    <ol class="anatomy">
+      <li><h3>Claim it</h3><p>Set the task's status to your branch in your first commit, so two people never pick up the same one.</p></li>
+      <li><h3>Investigate</h3><p>Test the claim against the code and the live site, on at least three pages. End with a verdict and the evidence.</p>
+        <div class="verdicts"><span class="v holds">holds</span><span class="v partly">partly holds</span><span class="v wait">doesn't hold</span></div></li>
+      <li><h3>Suggest</h3><p>List the changes the evidence supports, smallest first, with what each costs users.</p></li>
+      <li><h3>Fix</h3><p>Make the smallest change that acts on the verdict, with tests. The pull request carries the verdict, including the ideas you didn't build.</p></li>
+    </ol>
+    <p class="exit">If the claim doesn't hold, change no code. Record the verdict in two lines and stop.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Thirteen tasks, ordered by which files they touch</h2>
+    <p>Tasks in the same column own different files, so they can run at the same time. Pick a task to see its claim and what came back.</p>
+
+    <div class="board" id="board"></div>
+    <div class="boardkey">
+      <span><i class="sw" style="background:var(--ultra-bg);outline:1px solid #B9C4FF"></i>claim held</span>
+      <span><i class="sw" style="background:var(--amber-bg);outline:1px solid #F2D49A"></i>claim partly held</span>
+      <span><i class="sw" style="background:var(--idle-bg);outline:1px solid var(--line)"></i>waiting on another task, as of Nov 9</span>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Five days, eleven pull requests</h2>
+    <p>The audit and the task list landed on November 5. Dates are commit dates.</p>
+    <div class="days">
+      <div class="day"><h3>Nov 5</h3><ul>
+        <li class="doc"><b>the handoff</b>Audit and task list</li>
+        <li><b>T2</b>Stop printing Steam's text under the rewrite of it</li>
+        <li><b>T7</b>Cap new descriptions at 100 a day</li>
+        <li class="doc"><b>T9</b>Plan where links and visits come from</li>
+        <li class="doc"><b>T10</b>Count GAMR's own data per game page</li>
+      </ul></div>
+      <div class="day"><h3>Nov 6</h3><ul>
+        <li><b>T4</b>Sitemap dates move only when the page does</li>
+        <li><b>T5</b>Stop indexing pages on a rewrite alone</li>
+        <li class="doc"><b>T11, T12</b>Two new tasks found along the way</li>
+      </ul></div>
+      <div class="day"><h3>Nov 7</h3><ul>
+        <li class="doc"><b>the missing data</b>Search Console export read and written up</li>
+        <li><b>T3</b>GAMR's own data goes first, with a holdout</li>
+        <li><b>T13</b>Re-open 73 developer pages, keep 79 as control</li>
+      </ul></div>
+      <div class="day"><h3>Nov 8</h3><p class="none">Nothing committed.</p></div>
+      <div class="day"><h3>Nov 9</h3><ul>
+        <li><b>T5 follow-up</b>Keep the pages that had already earned search clicks</li>
+      </ul></div>
+    </div>
+    <p class="note">Blue marks a code change, grey a document. Whether Google's indexing recovered is not recorded here: the audit expects a site-level reassessment to take months.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h2>Read the documents</h2>
+      <ul>
+        <li><a href="https://github.com/CasterShell/gamr-indexation-handoff/blob/main/docs/indexation-tasks.md">The task list</a>, the handoff itself</li>
+        <li><a href="https://github.com/CasterShell/gamr-indexation-handoff/blob/main/docs/indexation-audit-2026-11-05.md">The audit</a>, the research the tasks cite</li>
+        <li><a href="https://github.com/CasterShell/gamr-indexation-handoff">The repository</a></li>
+      </ul>
+    </div>
+    <div>
+      <p>The audit and task list were produced with Claude Code agents under the direction of <a href="https://github.com/CasterShell">Kenneth Oms</a>, who set the rules, made the decisions and reviewed every pull request.</p>
+      <p>GAMR is a game discovery app at <a href="https://www.gamrapp.com">gamrapp.com</a>. Its code is private, so this page is a snapshot from 2026-11-09.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- hero: one dot per five pages ---------- */
+(function () {
+  var N = 3512, LIT = [3512, 273, 54, 5];
+  var cv = document.getElementById('dots'), cx = cv.getContext('2d');
+  var buttons = [].slice.call(document.querySelectorAll('.funnel button'));
+  var order = [], stage = 3, cols = 0, pitch = 0;
+  var seed = 20261105;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  for (var i = 0; i < N; i++) order.push(i);
+  for (i = N - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+  var rank = new Array(N);
+  for (i = 0; i < N; i++) rank[order[i]] = i;
+
+  function layout() {
+    var w = cv.clientWidth, dpr = window.devicePixelRatio || 1;
+    pitch = w > 700 ? 9 : 6.5;
+    cols = Math.floor(w / pitch);
+    pitch = w / cols;
+    var rows = Math.ceil(N / cols), h = rows * pitch;
+    cv.style.height = h + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  function draw() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    var lit = LIT[stage], base = pitch * 0.26, big = pitch * (stage === 0 ? 0.26 : 0.46);
+    for (var pass = 0; pass < 2; pass++) {
+      cx.fillStyle = pass === 0 ? (stage === 0 ? '#7C869C' : '#CCD2DF') : '#2443F0';
+      cx.beginPath();
+      for (var i = 0; i < N; i++) {
+        var on = stage > 0 && rank[i] < lit;
+        if ((pass === 1) !== on) continue;
+        var x = (i % cols + 0.5) * pitch, y = (Math.floor(i / cols) + 0.5) * pitch, r = on ? big : base;
+        cx.moveTo(x + r, y); cx.arc(x, y, r, 0, 6.2832);
+      }
+      cx.fill();
+    }
+    if (stage >= 2) { /* few enough lit dots that each gets a ring, so the eye finds them */
+      cx.strokeStyle = 'rgba(36,67,240,.35)'; cx.lineWidth = 1.5; cx.beginPath();
+      for (i = 0; i < N; i++) {
+        if (rank[i] >= lit) continue;
+        var rx = (i % cols + 0.5) * pitch, ry = (Math.floor(i / cols) + 0.5) * pitch, rr = pitch * (stage === 3 ? 1.9 : 1.1);
+        cx.moveTo(rx + rr, ry); cx.arc(rx, ry, rr, 0, 6.2832);
+      }
+      cx.stroke();
+    }
+  }
+  function setStage(s) {
+    stage = s;
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.stage === s)); });
+    draw();
+  }
+  var timers = [];
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { timers.forEach(clearTimeout); setStage(+b.dataset.stage); });
+  });
+  window.addEventListener('resize', layout);
+  layout();
+  /* the one orchestrated moment: narrow from every page to the 26, once */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setStage(0);
+    [1, 2, 3].forEach(function (s) { timers.push(setTimeout(function () { setStage(s); }, 500 + s * 1000)); });
+  }
+})();
+
+/* ---------- task board ---------- */
+(function () {
+  var WAVES = [
+    ['Start now, in parallel', ['T2', 'T4', 'T7', 'T9', 'T10']],
+    ['After T2 merges', ['T3']],
+    ['After the owner’s data export', ['T0', 'T1', 'T5']],
+    ['After T5 merges', ['T6', 'T8', 'T11', 'T12']],
+    ['Its own release', ['T13']]
+  ];
+  var LABEL = { holds: 'claim held', partly: 'claim partly held', wait: 'waiting' };
+  var T = {
+    T0: ['wait', 'Export the Search Console data', 'The audit had no Search Console data, so its verdict was provisional. Only the site owner can export it.', 'The export arrived on November 7 and added task T13.'],
+    T1: ['wait', 'Split the “not indexed” report by what is still submitted', 'Most pages Google reports as not indexed are pages the site no longer submits, so the report mostly describes the old, larger site.', 'Waiting on the export. It sets the baseline for every later task.'],
+    T2: ['partly', 'Remove the Steam text shown next to its own rewrite', 'Game pages print an AI rewrite, then the Steam text it was rewritten from, plus a second block that repeats it.', 'One block was the rewrite’s own source on 147 of 299 sampled pages, so it is now hidden when a rewrite exists. The other came from a different source and repeated on only 18 of 100 pages, so it stayed.'],
+    T3: ['partly', 'Put GAMR’s own data above the Steam and IGDB blocks', 'Google truncates long pages, and GAMR’s own data sits below the commodity text and is empty on most pages.', 'On 9 live pages the first GAMR-only block sat 40 to 75% of the way down and was an empty widget. Truncation did not apply: the pages are short. Pages with real data now show it first, with a 50/50 holdout to measure the effect.'],
+    T4: ['partly', 'Make the sitemap’s “last modified” mean the page changed', '5,138 game URLs carried the same last-modified date, a burst pattern, because a background data refresh bumped the date.', 'The date now moves only when visible content changes. Whether Google reads such bursts as a signal stayed unproven, and the task says so.'],
+    T5: ['holds', 'Tighten the rule that decides which game pages are indexed', 'A game page was indexed if it had an AI rewrite, or Steam text and a few ratings, or any review. Two of those three are inputs any competitor has.', 'Pages are no longer indexed on a rewrite alone. A follow-up kept the pages that had already earned search clicks.'],
+    T6: ['wait', 'Raise the floor for review pages and lists', 'Review pages had a median of 46 words, the floor was 50 characters, and their text already appears on the game page.', 'Waiting on T5, which owns the same file.'],
+    T7: ['partly', 'Slow the publishing pace', 'About 8,000 descriptions were written in bursts and 622 new pages launched on one day.', 'A daily cap of 100 published descriptions. No public source says speed alone hurts a site, so the task built the cap and left the rest as a recommendation.'],
+    T8: ['wait', 'Link the kept pages from indexable pages', 'The homepage links 38 games and each game page links 7 to 20 others, so obscure games depend on the sitemap to be found.', 'Waiting on T5, which decides which pages are kept.'],
+    T9: ['holds', 'Plan where links and visits will come from', 'Crawl frequency follows quality and popularity, and nothing in the codebase builds either.', 'A one-page plan: three sources ranked by effort, each with a first step. No code.'],
+    T10: ['holds', 'Find the first-party content worth building', 'Few game pages have anything only GAMR could say.', '1,363 of 17,562 pages had any data from GAMR’s players, 272 showed something a reader would notice, and 26 had enough to be the main content. Those are the dots at the top of this page.'],
+    T11: ['wait', 'Stop linking to pages the site doesn’t submit', '19 to 22% of the game pages GAMR links to are not in its own sitemap. Found during the work and added on day two.', 'Waiting on T5. The read-only investigation could start at once.'],
+    T12: ['wait', 'Give popular games the plain web address', 'The address /games/hades belonged to a 1995 game and was hidden from Google, while the 2020 Hades lived at /games/hades--1. Found during the work and added on day two.', 'Waiting on T5. A swap changes addresses Google already knows, so it ships alone.'],
+    T13: ['holds', 'Re-open a holdout of developer pages that had earned clicks', 'A whole page type had been hidden from Google in September, before anyone had the data showing some of those pages earned search clicks.', '152 pages split by a hash of their address: 73 re-opened, 79 kept hidden as a control matched on demand. Review after 6 to 8 weeks.']
+  };
+  var board = document.getElementById('board'), detail = document.getElementById('detail'), chips = {};
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function show(id) {
+    var t = T[id];
+    Object.keys(chips).forEach(function (k) { chips[k].setAttribute('aria-pressed', String(k === id)); });
+    detail.innerHTML = '<header><h3>' + id + '. ' + esc(t[1]) + '</h3><span class="v ' + t[0] + '">' + LABEL[t[0]] + '</span></header>' +
+      '<dl><dt>The claim it started from</dt><dd>' + esc(t[2]) + '</dd></dl>' +
+      '<dl><dt>What came back</dt><dd>' + esc(t[3]) + '</dd></dl>';
+  }
+  WAVES.forEach(function (w) {
+    var col = document.createElement('div'); col.className = 'wave';
+    col.innerHTML = '<h3>' + esc(w[0]) + '</h3>';
+    var row = document.createElement('div'); row.className = 'chips';
+    w[1].forEach(function (id) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip ' + T[id][0]; b.textContent = id;
+      b.setAttribute('aria-label', id + ': ' + T[id][1] + ', ' + LABEL[T[id][0]]);
+      b.addEventListener('click', function () { show(id); });
+      chips[id] = b; row.appendChild(b);
+    });
+    col.appendChild(row); board.appendChild(col);
+  });
+  show('T2');
+})();
+</script>
+</body>
+</html>
